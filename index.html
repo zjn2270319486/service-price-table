@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务价格计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 140px 1fr 100px 80px 100px 50px;
+            gap: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 140px 1fr 100px 80px 100px 50px;
+            gap: 10px;
+            padding: 12px 15px;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+        }
+
+        .row:hover {
+            background: #f8f9fa;
+        }
+
+        select {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .service-name {
+            padding: 10px 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            color: #333;
+            font-size: 14px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+        }
+
+        .price {
+            padding: 10px 12px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            color: #2e7d32;
+            font-weight: 600;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .quantity-input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .quantity-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .subtotal {
+            padding: 10px 12px;
+            background: #fff3e0;
+            border-radius: 8px;
+            color: #e65100;
+            font-weight: 600;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .delete-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: #ffebee;
+            color: #c62828;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-btn:hover {
+            background: #c62828;
+            color: white;
+        }
+
+        .add-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .total-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            text-align: center;
+            color: white;
+        }
+
+        .total-label {
+            font-size: 18px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .total-amount {
+            font-size: 48px;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .table-header,
+            .row {
+                grid-template-columns: 100px 1fr 70px 60px 80px 40px;
+                gap: 5px;
+                padding: 10px 5px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>☀️ 服务价格计算器</h1>
+        
+        <div class="table-header">
+            <div>类别</div>
+            <div>服务项目</div>
+            <div>单价</div>
+            <div>数量</div>
+            <div>小计</div>
+            <div></div>
+        </div>
+        
+        <div id="rows-container">
+            <!-- 动态行将在这里生成 -->
+        </div>
+        
+        <button class="add-btn" onclick="addRow()">➕ 添加新行</button>
+        
+        <div class="total-section">
+            <div class="total-label">总计金额</div>
+            <div class="total-amount">¥<span id="total">0</span></div>
+        </div>
+    </div>
+
+    <script>
+        // 服务数据
+        const servicesData = {
+            '客房': [
+                { name: '标准间', price: 880 },
+                { name: '大床房', price: 680 },
+                { name: '阁楼套房（浴缸）', price: 1180 },
+                { name: '豪华阁楼套房', price: 1180 },
+                { name: '豪华套房', price: 1080 },
+                { name: '至尊套房', price: 1180 },
+                { name: '家庭套房', price: 1588 },
+                { name: '氧护豪华家庭套房', price: 1688 },
+                { name: '氧心豪华套房', price: 1688 },
+                { name: '私汤家庭套房', price: 1688 }
+            ],
+            '餐饮': [
+                { name: '午膳定制-M', price: 158 },
+                { name: '星飨晚宴-M', price: 128 },
+                { name: '晨光膳集-H', price: 118 },
+                { name: '午膳定制-H', price: 398 },
+                { name: '星飨晚宴-H', price: 398 },
+                { name: '晨光膳集-L', price: 58 },
+                { name: '午膳定制-L', price: 98 },
+                { name: '星飨晚宴-L', price: 68 },
+                { name: '晨光膳集-M', price: 88 }
+            ],
+            '疗法': [
+                { name: '人体成分分析', price: 88 },
+                { name: '中医四诊体质检测', price: 148 },
+                { name: '正念冥想', price: 168 },
+                { name: '温泉头疗', price: 328 },
+                { name: '温泉足疗', price: 328 },
+                { name: '世园漫步/省园花舞', price: 68 },
+                { name: '画舫巡游', price: 168 },
+                { name: '云水烹茶', price: 168 },
+                { name: '秘境汤泉', price: 268 },
+                { name: '晨起锦功', price: 168 },
+                { name: '芳疗 SPA', price: 568 },
+                { name: 'Waterform 水中运动', price: 398 },
+                { name: '薇姿随水按摩', price: 758 },
+                { name: '三维水疗按摩', price: 758 },
+                { name: '手足蒸汽浴', price: 198 },
+                { name: '温泉高压喷射浴', price: 498 },
+                { name: '温泉矿物泥疗', price: 798 },
+                { name: 'HRV 精神压力检测', price: 168 },
+                { name: '水韵颂钵', price: 398 },
+                { name: '心斋钵音', price: 298 },
+                { name: '书海静读', price: 68 },
+                { name: '书音共聆', price: 128 },
+                { name: '笔墨禅心', price: 128 },
+                { name: '经穴推拿', price: 398 }
+            ],
+            '其他': [
+                { name: '四时茶韵', price: 0 },
+                { name: '睡眠监测', price: 0 },
+                { name: '云品咖啡(自费)', price: 0 },
+                { name: '翠屿芳心（单独预约）', price: 0 }
+            ]
+        };
+
+        let rowCount = 0;
+
+        // 添加新行
+        function addRow() {
+            rowCount++;
+            const container = document.getElementById('rows-container');
+            const row = document.createElement('div');
+            row.className = 'row';
+            row.id = `row-${rowCount}`;
+            
+            const categories = Object.keys(servicesData);
+            
+            row.innerHTML = `
+                <select id="category-${rowCount}" onchange="updateServices(${rowCount})">
+                    <option value="">选择类别</option>
+                    ${categories.map(cat => `<option value="${cat}">${cat}</option>`).join('')}
+                </select>
+                <div class="service-name" id="service-name-${rowCount}">-</div>
+                <div class="price" id="price-${rowCount}">-</div>
+                <input type="number" class="quantity-input" id="quantity-${rowCount}" value="1" min="1" onchange="calculateSubtotal(${rowCount})" onkeyup="calculateSubtotal(${rowCount})">
+                <div class="subtotal" id="subtotal-${rowCount}">-</div>
+                <button class="delete-btn" onclick="deleteRow(${rowCount})">🗑️</button>
+            `;
+            
+            container.appendChild(row);
+            
+            // 添加服务选择器（隐藏在选择类别后显示）
+            const serviceSelect = document.createElement('select');
+            serviceSelect.id = `service-${rowCount}`;
+            serviceSelect.style.display = 'none';
+            serviceSelect.onchange = function() { updatePrice(rowCount); };
+            row.querySelector('.service-name').appendChild(serviceSelect);
+        }
+
+        // 更新服务选项
+        function updateServices(rowId) {
+            const category = document.getElementById(`category-${rowId}`).value;
+            const serviceNameDiv = document.getElementById(`service-name-${rowId}`);
+            
+            if (!category) {
+                serviceNameDiv.innerHTML = '-';
+                document.getElementById(`price-${rowId}`).textContent = '-';
+                document.getElementById(`subtotal-${rowId}`).textContent = '-';
+                calculateTotal();
+                return;
+            }
+            
+            const services = servicesData[category];
+            
+            // 创建服务选择下拉框
+            let selectHtml = `
+                <select id="service-select-${rowId}" onchange="updatePrice(${rowId})" style="width: 100%; padding: 8px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px;">
+                    <option value="">选择服务</option>
+                    ${services.map((s, i) => `<option value="${i}">${s.name}</option>`).join('')}
+                </select>
+            `;
+            
+            serviceNameDiv.innerHTML = selectHtml;
+            document.getElementById(`price-${rowId}`).textContent = '-';
+            document.getElementById(`subtotal-${rowId}`).textContent = '-';
+            calculateTotal();
+        }
+
+        // 更新价格
+        function updatePrice(rowId) {
+            const category = document.getElementById(`category-${rowId}`).value;
+            const serviceSelect = document.getElementById(`service-select-${rowId}`);
+            
+            if (!category || !serviceSelect || serviceSelect.value === '') {
+                document.getElementById(`price-${rowId}`).textContent = '-';
+                document.getElementById(`subtotal-${rowId}`).textContent = '-';
+                calculateTotal();
+                return;
+            }
+            
+            const serviceIndex = parseInt(serviceSelect.value);
+            const service = servicesData[category][serviceIndex];
+            
+            document.getElementById(`price-${rowId}`).textContent = `¥${service.price}`;
+            calculateSubtotal(rowId);
+        }
+
+        // 计算小计
+        function calculateSubtotal(rowId) {
+            const priceText = document.getElementById(`price-${rowId}`).textContent;
+            const quantity = parseInt(document.getElementById(`quantity-${rowId}`).value) || 1;
+            
+            if (priceText === '-') {
+                document.getElementById(`subtotal-${rowId}`).textContent = '-';
+                calculateTotal();
+                return;
+            }
+            
+            const price = parseInt(priceText.replace('¥', ''));
+            const subtotal = price * quantity;
+            
+            document.getElementById(`subtotal-${rowId}`).textContent = `¥${subtotal}`;
+            calculateTotal();
+        }
+
+        // 计算总计
+        function calculateTotal() {
+            let total = 0;
+            const subtotals = document.querySelectorAll('[id^="subtotal-"]');
+            
+            subtotals.forEach(el => {
+                if (el.textContent !== '-') {
+                    total += parseInt(el.textContent.replace('¥', ''));
+                }
+            });
+            
+            document.getElementById('total').textContent = total;
+        }
+
+        // 删除行
+        function deleteRow(rowId) {
+            const row = document.getElementById(`row-${rowId}`);
+            if (row) {
+                row.remove();
+                calculateTotal();
+            }
+        }
+
+        // 初始化：添加第一行
+        addRow();
+    </script>
+</body>
+</html>
